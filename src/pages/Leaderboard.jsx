@@ -1,18 +1,19 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { Trophy, Medal, Code, Activity, ChevronUp, ExternalLink, Loader, RefreshCw, Filter, User, Award, ChevronsUp, Github, Plus, } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
-import { fetchusernames } from "../utils/user";
+import { Trophy, Medal, Code, Activity, ChevronUp, ExternalLink, Loader, RefreshCw, Filter, User, Award, ChevronsUp, Github, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { toast } from "sonner";
+
+const link = import.meta.env.VITE_BACKEND_LINK;
 
 const Leaderboard = () => {
-   const { userId } = useParams();
-   const navigate = useNavigate();
-
    const [users, setUsers] = useState([]);
    const [loading, setLoading] = useState(false);
    const [error, setError] = useState(null);
    const [sortBy, setSortBy] = useState("submissions");
    const [timeRange, setTimeRange] = useState(7);
    const [usersList, setUsersList] = useState([]);
+   const navigate = useNavigate();
 
    const getMedalColor = (index) => {
       switch (index) {
@@ -83,8 +84,6 @@ const Leaderboard = () => {
             throw new Error(`Submissions API failed: ${submissionResponse.status}`);
 
          const submissionData = await submissionResponse.json();
-         if (user == 'badalkumar0159')
-            console.log(submissionData);
 
          const rangeCutoff = Date.now() - timeRange * 24 * 60 * 60 * 1000;
          const recentSubmissions = submissionData.result?.filter((sub) => sub.creationTimeSeconds * 1000 >= rangeCutoff) || [];
@@ -117,11 +116,7 @@ const Leaderboard = () => {
             id: user,
          };
       } catch (error) {
-         console.error(
-            "Error fetching data for",
-            user,
-            error
-         );
+         console.error("Error fetching data for", user, error);
          return {
             username: user,
             acceptedSubmissions: 0,
@@ -165,7 +160,6 @@ const Leaderboard = () => {
             }
 
             const data = await response.json();
-            console.log(data);
 
             if (data.status === "OK" && Array.isArray(data.result)) {
                const batchResults = data.result.reduce((acc, user) => {
@@ -237,25 +231,22 @@ const Leaderboard = () => {
    }, [usersList, fetchUserData]);
 
    useEffect(() => {
-      let isMounted = true;    // Prevents state updates after the component unmounts.
-
       const fetchUsers = async () => {
-         if (!userId) return;
          setLoading(true);
+         try {
+            const token = localStorage.getItem("token");
+            const response = await axios.get(`${link}/api/user/fetchusernames`, { headers: { Authorization: token } });
 
-         const response = await fetchusernames(userId);
-         if (!isMounted) return;
-
-         if (response.success)
-            setUsersList(response.arr.map((username) => ({ codeforcesUsername: username })));
-         else
-            setError(response.message);
-
+            setUsersList(response.data.data.map((username) => ({ codeforcesUsername: username })));
+         } catch (error) {
+            toast.error(error.response?.data?.message || "Failed to fetch usernames");
+         } finally {
+            setLoading(false);
+         }
       };
-      if (userId) { fetchUsers(); }
 
-      return () => { isMounted = false; };  // called before the effect runs again & when the component unmounts
-   }, [userId]);
+      fetchUsers();
+   }, []);
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 text-gray-100 py-8 px-4">

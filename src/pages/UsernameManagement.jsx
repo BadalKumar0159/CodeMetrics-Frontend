@@ -1,30 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { User, Plus, Trash2, Loader, CheckCircle, AlertCircle, RefreshCw, ArrowLeft, Award, ExternalLink, MessageSquare, Share2 } from 'lucide-react';
-import { add, remove, fetchusernames } from '../utils/user';
-import { userid } from '../utils/auth';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { User, Trash2, Loader, Award, ExternalLink, MessageSquare } from 'lucide-react';
+import axios from 'axios';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header'
 import SharePopUp from '../components/SharePopUp';
 import UsernameAdder from '../components/UsernameAdder';
 import CodeMetricsLogo from '../components/Logo';
+const link = import.meta.env.VITE_BACKEND_LINK;
 
 const UsernameManagementPage = () => {
-   const { email } = useParams();
    const navigate = useNavigate();
    const [usernames, setUsernames] = useState([]);
    const [loading, setLoading] = useState(true);
-   const [error, setError] = useState('');
    const [deleteLoading, setDeleteLoading] = useState({});
-   const [userId, setUserId] = useState("");
    const [showSharePopup, setShowSharePopup] = useState(false);
    const [shareSuccess, setShareSuccess] = useState(false);
 
+   const token = localStorage.getItem('token');
    const feedbackFormUrl = "https://forms.gle/XqQ8CFTPYECdVLZ17";
    const shareUrl = "https://codemetrics-rosy.vercel.app/";
    const shareMessage = "Check out CodeMetrics - the ultimate tool for tracking competitive programming progress! Join me in improving our coding skills.";
 
    const handleNavigateToManagement = () => {
-      navigate(`/leaderboard/${userId}`);
+      navigate('/leaderboard');
    };
 
    const handleShare = async () => {
@@ -50,45 +49,33 @@ const UsernameManagementPage = () => {
 
    const handleRemoveUser = async (username) => {
       setDeleteLoading(prev => ({ ...prev, [username]: true }));
-      const response = await remove(userId, username);
+      try{
+         await axios.post(`${link}/api/user/remove`, { username }, { headers: {Authorization: token} })
 
-      if (response.success)
          setUsernames(prev => prev.filter(name => name !== username));
-      else
-         setError(`Failed to remove ${username}: ${response.message}`);
-
-      setDeleteLoading(prev => ({ ...prev, [username]: false }));
+         toast.success(`${username} removed successfully!`);
+      } catch (error) {
+         toast.error(error.response?.data?.message || "Failed to remove username");
+      } finally {
+         setDeleteLoading(prev => ({ ...prev, [username]: false }));
+      }
    };
 
-   const loadUsernames = async (id) => {
-      setError('');
-      const data = await fetchusernames(id);
+   const loadUsernames = async () => {
+      try{
+         const response = await axios.get(`${link}/api/user/fetchusernames`,  { headers: { Authorization: token } });
+         setUsernames(response.data.data || []);
 
-      if (data.success)
-         setUsernames(data.arr || []);
-      else
-         setError('Failed to fetch usernames.')
-
-      setLoading(false);
+      } catch (error){
+           toast.error(error.response?.data?.message || "Failed to fetch usernames");
+      } finally {
+         setLoading(false);
+      }
    };
 
    useEffect(() => {
-      let isMounted = true;
-
-      const fetchUserId = async () => {
-         const response = await userid(email);
-         if (!isMounted) return;
-
-         if (response.success) {
-            setUserId(response.userid);
-            await loadUsernames(response.userid);
-         } else
-            setError("User not found. Please check the email address.");
-      };
-
-      fetchUserId();
-      return () => { isMounted = false; };
-   }, [email]);
+      loadUsernames();
+   }, []);
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-950 to-blue-950 text-white p-3 sm:p-6">
@@ -101,25 +88,11 @@ const UsernameManagementPage = () => {
 
                {/* Left column - Username adder - Full width on mobile, 1/3 on desktop */}
                <div className="w-full md:col-span-1">
-                  {userId ? (
-                     <UsernameAdder onAddUser={handleAddUser} userId={userId} />
-                  ) : (
-                     <div className="bg-black/30 backdrop-blur-lg rounded-xl p-4 text-yellow-400 flex items-center gap-2 shadow-lg border border-gray-700/50">
-                        <Loader className="w-4 h-4 animate-spin" />
-                        Loading user information...
-                     </div>
-                  )}
+                 <UsernameAdder onAddUser={handleAddUser} />
                </div>
 
                {/* Right column - Usernames list - Full width on mobile, 2/3 on desktop */}
                <div className="w-full md:col-span-2">
-                  {/* Error message */}
-                  {error && (
-                     <div className="mb-4 p-3 sm:p-4 bg-red-500/10 backdrop-blur-sm border border-red-500/30 rounded-xl text-red-300 flex items-center gap-2 shadow-lg text-xs sm:text-sm">
-                        <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                        <span>{error}</span>
-                     </div>
-                  )}
 
                   {/* Usernames list */}
                   <div className="bg-slate-950/50 backdrop-blur-lg rounded-xl shadow-xl border border-gray-700/40 overflow-hidden">

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Award, BookOpen, ArrowRight, FileText, Code, User, Star, } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
 import SharePopUp from '../components/SharePopUp';
@@ -8,7 +8,6 @@ import SharePopUp from '../components/SharePopUp';
 
 const CPDashboard = () => {
 
-  const { email } = useParams();
   const navigate = useNavigate();
   const [showSharePopup, setShowSharePopup] = useState(false);
   const [shareSuccess, setShareSuccess] = useState(false);
@@ -34,7 +33,7 @@ const CPDashboard = () => {
 
   // Navigation functions
   const navigateToLeaderboard = () => {
-    navigate(`/username-management/${email}`);
+    navigate('/username-management');
   };
 
   const navigateToCPSheets = () => {

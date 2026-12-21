@@ -1,17 +1,18 @@
-import React, { useState } from "react";
-import { Plus, Loader, AlertCircle, CheckCircle, } from "lucide-react";
-import { add } from "../utils/user";
+import { useState } from "react";
+import { Plus, Loader } from "lucide-react";
+import axios from "axios";
+import { toast } from "sonner";
+const link = import.meta.env.VITE_BACKEND_LINK;
 
-const UsernameAdder = ({ onAddUser = () => { }, userId }) => {
+const UsernameAdder = ({ onAddUser = () => { } }) => {
    const [username, setUsername] = useState('');
    const [loading, setLoading] = useState(false);
-   const [error, setError] = useState('');
-   const [success, setSuccess] = useState('');
 
    const validateUsername = async (username) => {
       try {
          const response = await fetch(`https://codeforces.com/api/user.info?handles=${username}`);
          if (!response.ok) return false;
+
          const data = await response.json();
          return data.status === 'OK';
       } catch (error) {
@@ -21,32 +22,33 @@ const UsernameAdder = ({ onAddUser = () => { }, userId }) => {
    };
 
    const addUsername = async () => {
-      if (!username.trim()) {
-         setError('Please enter a username');
+      const trimmedUsername = username.trim();
+      if (!trimmedUsername) {
+         toast.error("Please enter a username");
          return;
       }
 
       setLoading(true);
-      setError('');
-      setSuccess('');
 
-      const isValid = await validateUsername(username.trim());          // Validate the username with Codeforces API
-      if (!isValid) {
-         setError('Invalid Codeforces username');
-         setLoading(false);
-         return;
-      }
-      const response = await add(userId, username.trim());              // Properly pass userId and username to the add function
+      try {
+         const isValid = await validateUsername(trimmedUsername);          // Validate the username with Codeforces API
+         if (!isValid) {
+            toast.error("Invalid Codeforces username");
+            return;
+         }
 
-      if (!response.success) {
-         setError(response.message || 'Failed to add username');
-      }
-      else {
-         onAddUser({ user: username.trim() });                         // Notify parent component about successful addition
-         setSuccess(`"${username.trim()}" added successfully!`);
+         const token = localStorage.getItem('token');
+         await axios.post(`${link}/api/user/add`, { username: trimmedUsername }, { headers: { Authorization: token } });
+
+         onAddUser({ user: trimmedUsername });                         // Notify parent component about successful addition
+         toast.success(`"${trimmedUsername}" added successfully!`);
          setUsername('');
+
+      } catch (error) {
+         toast.error(error.response?.data?.message || "Failed to add username");
+      } finally {
+         setLoading(false);
       }
-      setLoading(false);
    };
 
    return (
@@ -66,7 +68,7 @@ const UsernameAdder = ({ onAddUser = () => { }, userId }) => {
                <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Enter Codeforces username"
                   className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-800/70 border border-gray-600/80 rounded-lg text-white text-xs sm:text-sm 
                focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-inner placeholder-gray-500"
-                  onKeyPress={(e) => e.key === 'Enter' && !loading && addUsername()} disabled={loading} />
+                  onKeyDown={(e) => e.key === 'Enter' && !loading && addUsername()} disabled={loading} />
             </div>
 
             <button onClick={addUsername} disabled={loading} className="flex items-center justify-center gap-1 sm:gap-2 mt-2 sm:mt-3 w-full 
@@ -80,22 +82,6 @@ const UsernameAdder = ({ onAddUser = () => { }, userId }) => {
                <span>{loading ? "Verifying..." : "Add Competitor"}</span>
             </button>
          </div>
-
-         {error && (
-            <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-red-500/10 backdrop-blur-sm border border-red-500/30 rounded-lg text-red-300 
-            flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-               <AlertCircle className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-               <span>{error}</span>
-            </div>
-         )}
-
-         {success && (
-            <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-green-500/10 backdrop-blur-sm border border-green-500/30 rounded-lg text-green-300 
-            flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-               <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-               <span>{success}</span>
-            </div>
-         )}
 
          <div className="mt-4 sm:mt-6 pt-3 sm:pt-6 border-t border-gray-700/50">
             <h3 className="text-xs font-medium text-gray-400 mb-1 sm:mb-2">Tips:</h3>

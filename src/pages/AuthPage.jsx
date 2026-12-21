@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Eye, EyeOff, Mail, Lock, CheckCircle, AlertCircle, X, User } from 'lucide-react';
-import { Outlet } from 'react-router-dom';
-import { login, register } from '../utils/auth';
+import { useState } from 'react';
+import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+import axios from 'axios'
 import { useNavigate } from 'react-router-dom';
 import CodeMetricsLogo from '../components/Logo';
-
+import {toast} from 'sonner';
+const link = import.meta.env.VITE_BACKEND_LINK;
 
 export default function AuthPages() {
    const [isLogin, setIsLogin] = useState(true);
@@ -14,23 +14,7 @@ export default function AuthPages() {
    const [name, setName] = useState('');
    const [handle, setHandle] = useState('')
    const [loading, setLoading] = useState(false);
-   const [error, setError] = useState('');
-   const [notification, setNotification] = useState({ show: false, message: '', type: '' });
    const navigate = useNavigate();
-
-   // Clear notification after 5 seconds
-   useEffect(() => {
-      if (notification.show) {
-         const timer = setTimeout(() => {
-            setNotification({ ...notification, show: false });
-         }, 5000);
-         return () => clearTimeout(timer);
-      }
-   }, [notification]);
-
-   const showNotification = (message, type) => {
-      setNotification({ show: true, message, type });
-   };
 
    const toggleAuthMode = () => {
       setIsLogin(!isLogin);
@@ -38,43 +22,28 @@ export default function AuthPages() {
       setPassword('');
       setName('');
       setShowPassword(false);
-      setError('');
       setHandle('');
    };
 
    const handleSubmit = async (e) => {
       e.preventDefault();
       setLoading(true);
-      setError('');
 
       try {
-         if (isLogin) {
-            const response = await login(email, password);
-            if (response.success) {
-               localStorage.setItem("name", response.name);
-               localStorage.setItem("handle", response.handle);
-               showNotification('Login successful!', 'success');
+         const body = isLogin? {email, password} : {email, password, name, handle};
+         const state = isLogin? 'login' : 'register';
+         const response = await axios.post(`${link}/api/auth/${state}`, body);
 
-               setTimeout(() => {
-                  navigate(`/dashboard/${email}`);
-               }, 1000);
-            } else {
-               setError(response.message || 'Login failed. Please check your credentials.');
-            }
-         } else {
-            const response = await register(email, password, name, handle);
-            if (response.success) {
-               showNotification('Account created successfully!', 'success');
-               setTimeout(() => {
-                  setIsLogin(true);
-               }, 2000);
-            } else {
-               setError(response.message || 'Registration failed. Please try again.');
-            }
-         }
-      } catch (err) {
-         setError('An unexpected error occurred. Please try again later.');
-         console.error('Auth error:', err);
+         localStorage.setItem("name", response.data.user.name);
+         localStorage.setItem("handle", response.data.user.handle);
+         localStorage.setItem("token", response.data.token);
+         toast.success(isLogin? "Login successful!": "Account created successfully!")
+         
+         setTimeout(() => {
+            navigate(`/dashboard`);
+         }, 1000);
+      } catch (error) {
+         toast.error(error.response?.data?.message || "Server error");
       } finally {
          setLoading(false);
       }
@@ -82,21 +51,6 @@ export default function AuthPages() {
 
    return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-900 to-blue-900 text-gray-200 p-4">
-
-         {/* Notification */}
-         {notification.show && (
-            <div className={`fixed top-4 right-4 flex items-center p-4 rounded-lg shadow-lg max-w-md animate-in slide-in-from-top-1 fade-in duration-300 ${notification.type === 'success' ? 'bg-emerald-900 border border-emerald-500 text-emerald-100' : 'bg-red-900 border border-red-500 text-red-100'}`}>
-               {notification.type === 'success' ? (
-                  <CheckCircle className="h-5 w-5 mr-2 text-emerald-300" />
-               ) : (
-                  <AlertCircle className="h-5 w-5 mr-2 text-red-300" />
-               )}
-               <p className="flex-1">{notification.message}</p>
-               <button onClick={() => setNotification({ ...notification, show: false })} className="ml-4 p-1 rounded-full hover:bg-black/20">
-                  <X className="h-4 w-4" />
-               </button>
-            </div>
-         )}
 
          {/* Logo and Header - Replaced with CodeMetricsLogo */}
          <div className="mb-6">
@@ -123,17 +77,6 @@ export default function AuthPages() {
                <h2 className="text-xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-300">
                   {isLogin ? 'Welcome back!' : 'Create an account'}
                </h2>
-
-               {/* Error Message */}
-               {error && (
-                  <div className="mb-4 p-3 bg-red-900/50 border border-red-500 text-red-200 rounded-md text-sm flex items-start animate-in fade-in duration-300">
-                     <AlertCircle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-red-300" />
-                     <p className="flex-1">{error}</p>
-                     <button onClick={() => setError('')} className="ml-2 p-1 rounded-full hover:bg-black/20 flex-shrink-0">
-                        <X className="h-3 w-3" />
-                     </button>
-                  </div>
-               )}
 
                <form onSubmit={handleSubmit}>
                   {/* Name Field (Register only) */}
@@ -172,8 +115,8 @@ export default function AuthPages() {
                      <div className="relative">
                         <Mail className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
                         <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" required
-                           disabled={loading} className="w-full bg-gray-700/60 border border-gray-600/80 rounded-lg py-2 px-4 pl-10 text-white 
-                  placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150" />
+                        disabled={loading} className="w-full bg-gray-700/60 border border-gray-600/80 rounded-lg py-2 px-4 pl-10 text-white 
+                        placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150" />
                      </div>
                   </div>
 
@@ -185,9 +128,9 @@ export default function AuthPages() {
                      <div className="relative">
                         <Lock className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
                         <input id="password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)}
-                           placeholder={isLogin ? "Enter your password" : "Create a strong password"} required disabled={loading}
-                           className="w-full bg-gray-700/60 border border-gray-600/80 rounded-lg py-2 px-4 pl-10 pr-10 text-white 
-                  placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150"/>
+                        placeholder={isLogin ? "Enter your password" : "Create a strong password"} required disabled={loading}
+                        className="w-full bg-gray-700/60 border border-gray-600/80 rounded-lg py-2 px-4 pl-10 pr-10 text-white placeholder-gray-400 
+                        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150"/>
 
                         <button type="button" className="absolute right-3 top-2.5" onClick={() => !loading && setShowPassword(!showPassword)} disabled={loading}>
                            {showPassword ? (<EyeOff className="h-5 w-5 text-gray-400" />) : (<Eye className="h-5 w-5 text-gray-400" />)}
@@ -197,9 +140,8 @@ export default function AuthPages() {
 
                   {/* Login/Register Button */}
                   <button type="submit" disabled={loading} className={`w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium 
-            py-2 px-4 rounded-lg transition duration-300 flex items-center justify-center ${loading ? 'opacity-70 cursor-not-allowed'
-                        : 'hover:bg-blue-700 shadow-lg hover:shadow-blue-500/20'}`}
-                  >
+                  py-2 px-4 rounded-lg transition duration-300 flex items-center justify-center ${loading ? 'opacity-70 cursor-not-allowed'
+                  : 'hover:bg-blue-700 shadow-lg hover:shadow-blue-500/20'}`}>
                      {loading ? (
                         <div className="flex items-center space-x-2">
                            <span className="loading-dots flex space-x-1">
@@ -222,8 +164,7 @@ export default function AuthPages() {
                   <p className="text-sm text-gray-400">
                      {isLogin ? "Don't have an account?" : "Already have an account?"}
                      <button onClick={() => !loading && toggleAuthMode()} disabled={loading} className={`ml-1 text-blue-400 font-medium 
-              transition duration-150 ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:text-blue-300'}`}
-                     >
+                     transition duration-150 ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:text-blue-300'}`}>
                         {isLogin ? 'Sign up' : 'Sign in'}
                      </button>
                   </p>
