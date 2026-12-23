@@ -12,7 +12,6 @@ const Leaderboard = () => {
    const [error, setError] = useState(null);
    const [sortBy, setSortBy] = useState("submissions");
    const [timeRange, setTimeRange] = useState(7);
-   const [usersList, setUsersList] = useState([]);
    const navigate = useNavigate();
 
    const getMedalColor = (index) => {
@@ -74,179 +73,34 @@ const Leaderboard = () => {
       });
    }, [sortBy]);
 
-   const buildLeaderboardDataForUser = useCallback(async (user, userInfo, delay) => {
-      await new Promise(res => setTimeout(res, delay));
-
-      try {
-         const submissionResponse = await fetch(`https://codeforces.com/api/user.status?handle=${user}&from=1&count=100`);
-
-         if (!submissionResponse.ok)
-            throw new Error(`Submissions API failed: ${submissionResponse.status}`);
-
-         const submissionData = await submissionResponse.json();
-
-         const rangeCutoff = Date.now() - timeRange * 24 * 60 * 60 * 1000;
-         const recentSubmissions = submissionData.result?.filter((sub) => sub.creationTimeSeconds * 1000 >= rangeCutoff) || [];
-         const acceptedSubmissions = recentSubmissions.filter((sub) => sub.verdict === "OK");
-
-         const uniqueProblemIds = new Set();
-         acceptedSubmissions.forEach((sub) => {
-            const problemId = `${sub.problem.contestId}-${sub.problem.index}`;
-            uniqueProblemIds.add(problemId);
-         });
-
-         const submissionDays = new Set();
-         recentSubmissions.forEach((sub) => {
-            const date = new Date(sub.creationTimeSeconds * 1000);
-            submissionDays.add(
-               `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
-            );
-         });
-
-         return {
-            username: user,
-            totalSubmissions: recentSubmissions.length,
-            acceptedSubmissions: acceptedSubmissions.length,
-            uniqueProblemsSolved: uniqueProblemIds.size,
-            activeDays: submissionDays.size,
-            rating: userInfo?.rating || "N/A",
-            rank: userInfo?.rank || "unrated",
-            profileUrl: `https://codeforces.com/profile/${user}`,
-            avatar: userInfo?.avatar,
-            id: user,
-         };
-      } catch (error) {
-         console.error("Error fetching data for", user, error);
-         return {
-            username: user,
-            acceptedSubmissions: 0,
-            uniqueProblemsSolved: 0,
-            activeDays: 0,
-            totalSubmissions: 0,
-            rating: userInfo?.rating || "N/A",
-            rank: userInfo?.rank || "error",
-            profileUrl: `https://codeforces.com/profile/${user}`,
-            error: true,
-            id: user,
-         };
-      }
-   }, [timeRange]);
-
-   const fetchUserInfoBatch = useCallback(async () => {
-      if (usersList.length === 0) return {};
-
-      const batchSize = 50;   // Codeforces max handles per request
-      const batches = [];     // Split into batches to avoid API limitations
-
-      for (let i = 0; i < usersList.length; i += batchSize) {
-         batches.push(usersList.slice(i, i + batchSize));
-      }
-
-      let combinedResults = {};
-      let errorCount = 0;
-
-      for (const batch of batches) {
-         // Extract valid usernames and join them into a ';' separated string for the Codeforces API
-         const handles = batch.map((user) => user.codeforcesUsername).filter(Boolean).join(";");
-         if (!handles) continue;
-
-         try {
-            const response = await fetch(`https://codeforces.com/api/user.info?handles=${handles}`);
-
-            if (!response.ok) {
-               errorCount++;
-               console.warn("Failed to fetch batch, status:", response.status);
-               continue;       // Continue with other batches rather than failing completely
-            }
-
-            const data = await response.json();
-
-            if (data.status === "OK" && Array.isArray(data.result)) {
-               const batchResults = data.result.reduce((acc, user) => {
-                  acc[user.handle] = user;
-                  return acc;
-               }, {});
-
-               combinedResults = { ...combinedResults, ...batchResults };
-            }
-         } catch (error) {
-            errorCount++;
-            console.error("Error fetching batch:", error);      // Continue with other batches
-         }
-
-         if (batches.length > 1) {                              // Add delay between batches to avoid rate limiting
-            await new Promise((resolve) => setTimeout(resolve, 700));
-         }
-      }
-
-      if (errorCount === batches.length && batches.length > 0) {
-         throw new Error("Failed to fetch any user data from Codeforces API");
-      }
-
-      return combinedResults;
-   }, [usersList]);
+   const sortedUsers = useMemo(() => {
+      return sortUserData(users);
+   }, [users, sortUserData]);
 
    const fetchUserData = useCallback(async () => {
-      if (usersList.length === 0) {
-         setLoading(false);
-         return;
-      }
-
-      setLoading(true); //true
+      setLoading(true); 
       setError(null);
 
       try {
-         const userInfo = await fetchUserInfoBatch();       // Fetch user info in batch
-         const promises = [];
-
-         usersList.forEach((user, index) => {
-            promises.push(buildLeaderboardDataForUser(user.codeforcesUsername, userInfo[user.codeforcesUsername] || {}, index * 300));
-         });
-
-         const updatedUsers = await Promise.all(promises);
-         setUsers(updatedUsers);
+         const token = localStorage.getItem('token');
+         const response = await axios.get( `${link}/api/codeforces/leaderboard?timeRange=${timeRange}`, { headers: { Authorization: token } } );
+         
+         setUsers(response.data.data || []);
       } catch (err) {
          setError("Failed to fetch user data. Please try again later.");
          console.error("Error in fetchUserData:", err);
       } finally {
          setLoading(false);
       }
-   }, [usersList, fetchUserInfoBatch, buildLeaderboardDataForUser]);
+   }, [timeRange]);
 
    const handleRefresh = () => {
       fetchUserData();
    };
 
-   // Derive the sorted leaderboard from users instead of storing sorted data in state.
-   const sortedUsers = useMemo(() => {
-      return sortUserData(users);
-   }, [users, sortUserData]);
-
-   useEffect(() => {            // Fetch user data when usersList or timeRange changes
-      if (usersList.length > 0) {
-         fetchUserData();
-      } else {
-         setLoading(false);
-      }
-   }, [usersList, fetchUserData]);
-
    useEffect(() => {
-      const fetchUsers = async () => {
-         setLoading(true);
-         try {
-            const token = localStorage.getItem("token");
-            const response = await axios.get(`${link}/api/user/fetchusernames`, { headers: { Authorization: token } });
-
-            setUsersList(response.data.data.map((username) => ({ codeforcesUsername: username })));
-         } catch (error) {
-            toast.error(error.response?.data?.message || "Failed to fetch usernames");
-         } finally {
-            setLoading(false);
-         }
-      };
-
-      fetchUsers();
-   }, []);
+      fetchUserData();
+   }, [fetchUserData]);
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 text-gray-100 py-8 px-4">

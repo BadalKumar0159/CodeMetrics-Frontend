@@ -41,7 +41,7 @@ export default function AuthPages() {
          
          setTimeout(() => {
             navigate(`/dashboard`);
-         }, 1000);
+         }, 4000);
       } catch (error) {
          toast.error(error.response?.data?.message || "Server error");
       } finally {
