@@ -1,209 +1,44 @@
-
 import { useState, useEffect } from "react";
 import { ArrowLeft, Award, Calendar, Code, ExternalLink, Github, LineChart, Loader, RefreshCw, Star, BarChart2, PieChart, User, Trophy, Clock, CheckCircle, XCircle, Zap, TrendingUp, Circle } from "lucide-react";
 import { PieChart as RechartsPieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart as RechartsLineChart, Line } from 'recharts';
 import { useParams } from "react-router-dom";
+import axios from "axios";
 
+const link = import.meta.env.VITE_BACKEND_LINK;
 
 const UserDetailsPage = () => {
    const { username } = useParams();
-
    const [userData, setUserData] = useState(null);
    const [submissions, setSubmissions] = useState([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState(null);
-   const [timeRange, setTimeRange] = useState(30); // days
    const [activeTab, setActiveTab] = useState("overview");
 
    useEffect(() => {
-      if (username) {
+      if(username){
          fetchUserData(username);
       }
-   }, [username, timeRange]);
-
-   useEffect(() => {
-      if (userData != null)
-         console.log(userData);
-   }, [userData]);
+   }, [username]);
 
    const fetchUserData = async (username) => {
       setLoading(true);
-      try {
-         const userInfoResponse = await fetch(`https://codeforces.com/api/user.info?handles=${username}`);
-         if (!userInfoResponse.ok)
-            throw new Error(`API responded with status: ${userInfoResponse.status}`);
+      setError(null);
 
-         const userInfoData = await userInfoResponse.json();
-         console.log(userInfoData);
+      try{
+         const response = await axios.get(`${link}/api/codeforces/profile/${username}`);
 
-         if (userInfoData.status !== "OK" || !userInfoData.result.length) {
-            throw new Error("User not found");
-         }
-         const userInfo = userInfoData.result[0];
+         const profileData = response.data.profileData;
 
-         const submissionsResponse = await fetch(`https://codeforces.com/api/user.status?handle=${username}&from=1&count=500`);
-         if (!submissionsResponse.ok)
-            throw new Error(`API responded with status: ${submissionsResponse.status}`);
-
-         const submissionsData = await submissionsResponse.json();
-         console.log(submissionsData);
-
-         const allSubmissions = submissionsData.result || [];                    // Process all submissions data
-         setSubmissions(allSubmissions);
-
-         const rangeCutoff = Date.now() - (timeRange * 24 * 60 * 60 * 1000);     // Filter submissions based on time range
-         const recentSubmissions = allSubmissions.filter((sub) => sub.creationTimeSeconds * 1000 >= rangeCutoff);
-
-         const acceptedSubmissions = recentSubmissions.filter(sub => sub.verdict === "OK");
-
-         const uniqueProblemsSolved = new Set(                                    // Get count of unique problems solved
-            acceptedSubmissions.map(sub => `${sub.problem.contestId}-${sub.problem.index}`)
-         );
-
-         const submissionDays = new Set();                                        // Calculate streak (consecutive days with submissions)
-         recentSubmissions.forEach(sub => {
-            const date = new Date(sub.creationTimeSeconds * 1000);
-            submissionDays.add(`${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`);
-         });
-
-         const problemsByRating = calculateProblemsByRating(allSubmissions);     // Calculate problem statistics by rating
-         const verdictStats = calculateVerdictStats(allSubmissions);             // Calculate verdict statistics
-         const languageStats = calculateLanguageStats(allSubmissions);           // Calculate language statistics
-         const tagStats = calculateTagStats(acceptedSubmissions);                // Calculate tags statistics 
-         const recentActivity = calculateRecentActivity(recentSubmissions);      // Calculate recent activity
-
-         setUserData({
-            ...userInfo,
-            recentAcceptedSubmissions: acceptedSubmissions.length,
-            uniqueProblemsSolved: uniqueProblemsSolved.size,
-            submissionStreak: submissionDays.size,
-            totalSubmissions: recentSubmissions.length,
-            problemsByRating,
-            verdictStats,
-            languageStats,
-            tagStats,
-            recentActivity,
-            profileUrl: `https://codeforces.com/profile/${username}`
-         });
-      } catch (err) {
-         setError(`Failed to fetch data for ${username}. ${err.message}`);
-         console.error("Error in fetchUserData:", err);
-      } finally {
+         setSubmissions(profileData.submissions || []);
+         setUserData(profileData);
+      }
+      catch (error) {
+         setError(`Failed to fetch data for ${username}. ${error.response?.data?.message || error.message}`);
+      }
+      finally {
          setLoading(false);
       }
-   };
-
-   const calculateProblemsByRating = (submissions) => {           // for Problems by Rating card
-      const solvedProblems = new Map();
-      const attemptedProblems = new Map();                        // Count unique problems by rating
-
-      submissions.forEach(sub => {
-         const problemRating = sub.problem.rating || "Unknown";
-         const problemId = `${sub.problem.contestId}-${sub.problem.index}`;
-
-         if (!attemptedProblems.has(problemRating))              // Add to attempted problems
-            attemptedProblems.set(problemRating, new Set());
-         attemptedProblems.get(problemRating).add(problemId);
-
-         if (sub.verdict === "OK") {                              // Add to solved problems if verdict is OK
-            if (!solvedProblems.has(problemRating))
-               solvedProblems.set(problemRating, new Set());
-            solvedProblems.get(problemRating).add(problemId);
-         }
-      });
-
-      const ratings = [800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500];
-
-      return ratings.map(rating => ({
-         rating: rating,
-         solved: solvedProblems.has(rating) ? solvedProblems.get(rating).size : 0,
-         attempted: attemptedProblems.has(rating) ? attemptedProblems.get(rating).size : 0,
-         unsolved: attemptedProblems.has(rating) ?
-            attemptedProblems.get(rating).size - (solvedProblems.has(rating) ? solvedProblems.get(rating).size : 0) : 0
-      })).filter(data => data.attempted > 0);
-   };
-
-   const calculateVerdictStats = (submissions) => {        // for Submission Verdicts card
-      const verdicts = {};
-
-      submissions.forEach(sub => {
-         const verdict = sub.verdict || "UNKNOWN";
-         verdicts[verdict] = (verdicts[verdict] || 0) + 1;
-      });
-
-      return Object.entries(verdicts).map(([verdict, count]) => ({
-         name: formatVerdict(verdict),
-         value: count,
-         verdict: verdict
-      }));
-   };
-
-   const calculateLanguageStats = (submissions) => {       // for languages used card
-      const languages = {};
-
-      submissions.forEach(sub => {
-         const lang = sub.programmingLanguage || "Unknown";
-         languages[lang] = (languages[lang] || 0) + 1;
-      });
-
-      return Object.entries(languages).map(([lang, count]) => ({
-         name: lang,
-         value: count
-      })).sort((a, b) => b.value - a.value).slice(0, 5);    // Top 5 languages
-   };
-
-   const calculateTagStats = (acceptedSubmissions) => {
-      const tags = {};
-      const processedProblems = new Set();                  // Count tags from solved problems only once per problem
-
-      acceptedSubmissions.forEach(sub => {
-         const problemId = `${sub.problem.contestId}-${sub.problem.index}`;
-
-         if (processedProblems.has(problemId)) return;      // return if already processed
-         processedProblems.add(problemId);
-
-         sub.problem.tags?.forEach(tag => {
-            tags[tag] = (tags[tag] || 0) + 1;
-         });
-      });
-
-      return Object.entries(tags).map(([tag, count]) => ({
-         name: tag,
-         value: count
-      })).sort((a, b) => b.value - a.value).slice(0, 10);  // top 10
-   };
-
-   const calculateRecentActivity = (recentSubmissions) => {
-      const submissionsByDay = {};                          // Group by day
-      const acceptedByDay = {};
-
-      for (let i = 0; i < 30; i++) {
-         const date = new Date();
-         date.setDate(date.getDate() - i);
-
-         const dateStr = date.toISOString().split('T')[0];
-         submissionsByDay[dateStr] = 0;
-         acceptedByDay[dateStr] = 0;
-      }
-
-      recentSubmissions.forEach(sub => {
-         const date = new Date(sub.creationTimeSeconds * 1000);
-         const dateStr = date.toISOString().split('T')[0];
-
-         if (submissionsByDay[dateStr] !== undefined) {
-            submissionsByDay[dateStr]++;
-
-            if (sub.verdict === "OK")
-               acceptedByDay[dateStr]++;
-         }
-      });
-
-      return Object.entries(submissionsByDay).map(([date, count]) => ({
-         date,
-         submissions: count,
-         accepted: acceptedByDay[date] || 0
-      })).sort((a, b) => a.date.localeCompare(b.date));
-   };
+   }
 
    const formatVerdict = (verdict) => {
       switch (verdict) {
@@ -228,6 +63,7 @@ const UserDetailsPage = () => {
          default: return "#64748b";
       }
    };
+   
    const getRankColor = (rank) => {
       if (!rank) return "text-gray-400";
 
@@ -251,13 +87,6 @@ const UserDetailsPage = () => {
    const navigateBack = () => {
       window.history.back();  // Use window.history.back() as a fallback
    };
-
-   if (!userData)
-      return null;
-
-   const verdictTotal = userData.verdictStats?.reduce((sum, item) => sum + item.value, 0) || 0;
-   const languageTotal = userData.languageStats?.reduce((sum, item) => sum + item.value, 0) || 0;
-   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#83a6ed', '#8dd1e1', '#82ca9d', '#a4de6c', '#d0ed57'];
 
    if (loading) {
       return (
@@ -291,6 +120,13 @@ const UserDetailsPage = () => {
          </div>
       );
    }
+
+   if (!userData)
+      return null;
+
+   const verdictTotal = userData.verdictStats?.reduce((sum, item) => sum + item.value, 0) || 0;
+   const languageTotal = userData.languageStats?.reduce((sum, item) => sum + item.value, 0) || 0;
+   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#83a6ed', '#8dd1e1', '#82ca9d', '#a4de6c', '#d0ed57'];
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 text-gray-100 py-8 px-4">
@@ -349,7 +185,7 @@ const UserDetailsPage = () => {
                            <LineChart size={20} className="text-blue-400" />
                            <div>
                               <div className="text-xs text-gray-400">Active days</div>
-                              <div className="font-semibold">{userData.submissionStreak} days</div>
+                              <div className="font-semibold">{userData.activeDays} days</div>
                            </div>
                         </div>
                         <div className="flex items-center gap-2 bg-gray-700/50 border border-gray-600/30 p-3 rounded">
@@ -454,7 +290,7 @@ const UserDetailsPage = () => {
                                           return (
                                              <div key={index} className="">
                                                 <div className="flex justify-between mb-1">
-                                                   <span className="text-sm font-medium text-gray-300">{stat.name}</span>
+                                                   <span className="text-sm font-medium text-gray-300"> {formatVerdict(stat.verdict)}</span>
                                                    <span className="text-sm font-medium text-gray-300">{percentage}%</span>
                                                 </div>
                                                 <div className="w-full bg-gray-700 rounded-full h-2">

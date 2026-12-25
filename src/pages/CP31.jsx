@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { CheckCircle, Award, ArrowLeft, Code, BarChart, Star, Users, ExternalLink, Trophy, Clock } from "lucide-react";
 import { useLocation, Link } from 'react-router-dom';
+import axios from "axios";
+
+const link = import.meta.env.VITE_BACKEND_LINK;
 
 const CP31_ladder = () => {
    const [solvedProblems, setSolvedProblems] = useState(new Set());
@@ -9,7 +12,7 @@ const CP31_ladder = () => {
    const [activeFilter, setActiveFilter] = useState('all');
    const location = useLocation();
 
-   const handle = location.state?.username || 'badal';
+   const handle = location.state?.username;
    const selectedRating = location.state?.rating || 'Codeforces Rating: 800';
    const receivedData = location.state?.data || [];
 
@@ -26,20 +29,11 @@ const CP31_ladder = () => {
    const loadSolvedProblems = async (handle) => {
       setLoading(true);
       try {
-         const response = await fetch(`https://codeforces.com/api/user.status?handle=${handle.trim()}`);
-         const data = await response.json();
+         const response = await axios.get(`${link}/api/codeforces/cp31/${handle}`);
 
-         if (data.status === "OK") {
-            const solvedSet = new Set();
-            data.result.forEach((submission) => {
-               if (submission.verdict === "OK")
-                  solvedSet.add(`${submission.problem.contestId}${submission.problem.index}`);
-            });
-            setSolvedProblems(solvedSet);
-         }
-         else {
-            alert("Could not find user. Please check the handle and try again.");
-         }
+         const solvedIds = response.data.solvedProblemIds || [];
+         setSolvedProblems(new Set(solvedIds));
+        
       } catch (error) {
          alert("Failed to fetch solved problems. Please try again later.");
       } finally {
@@ -53,33 +47,26 @@ const CP31_ladder = () => {
             const id = `${problem.contestId}${problem.index}`;
             return solvedProblems.has(id);
          });
-      } else if (activeFilter === 'unsolved') {
+      } 
+      else if (activeFilter === 'unsolved') {
          return problemsView.filter(problem => {
             const id = `${problem.contestId}${problem.index}`;
             return !solvedProblems.has(id);
          });
       }
+
       return problemsView;
    };
-   const filteredProblems = getFilteredProblems();
 
+   const filteredProblems = getFilteredProblems();
    const totalProblems = problemsView.length;
+
    const solvedCount = problemsView.filter(problem => {
       const id = `${problem.contestId}${problem.index}`;
       return solvedProblems.has(id);
    }).length;
-   const progressPercentage = totalProblems > 0 ? (solvedCount / totalProblems) * 100 : 0;
 
-   const getRatingColor = (rating) => {
-      if (!rating) return "text-gray-400 bg-gray-800/50 border-gray-700";
-      if (rating < 1200) return "text-gray-300 bg-gray-800/50 border-gray-700";
-      if (rating < 1400) return "text-green-400 bg-green-900/30 border-green-700/50";
-      if (rating < 1600) return "text-cyan-400 bg-cyan-900/30 border-cyan-700/50";
-      if (rating < 1900) return "text-blue-400 bg-blue-900/30 border-blue-700/50";
-      if (rating < 2100) return "text-purple-400 bg-purple-900/30 border-purple-700/50";
-      if (rating < 2400) return "text-orange-400 bg-orange-900/30 border-orange-700/50";
-      return "text-red-400 bg-red-900/30 border-red-700/50";
-   };
+   const progressPercentage = totalProblems > 0 ? (solvedCount / totalProblems) * 100 : 0;
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-950  to-blue-950 py-8 px-4 overflow-hidden relative">
@@ -221,9 +208,9 @@ const CP31_ladder = () => {
                               return (
                                  <div key={`${problemId}-${index}`} className={`flex flex-col sm:flex-row sm:items-center p-3 rounded-xl border group backdrop-blur-md
                                  hover:shadow-lg transition-all duration-300 transform hover:scale-[1.01] hover:border-blue-500/30 ${isSolved ?
-                                       "bg-gradient-to-r from-green-900/40 to-green-800/20 border-green-700/50" : "bg-gradient-to-r from-slate-800/60 to-slate-900/60 border-gray-700/70"}`} >
+                                 "bg-gradient-to-r from-green-900/40 to-green-800/20 border-green-700/50" : "bg-gradient-to-r from-slate-800/60 to-slate-900/60 border-gray-700/70"}`} >
                                     <div className="flex items-center mb-3 sm:mb-0">
-                                       <div className={`text-sm font-medium px-3 py-1 rounded-full border ${getRatingColor(rating)}`} >
+                                       <div className="text-sm font-medium px-3 py-1 rounded-full border text-gray-300 bg-gray-800/50 border-gray-700" >
                                           {rating || "N/A"}
                                        </div>
 
@@ -272,23 +259,23 @@ const CP31_ladder = () => {
                </div>
 
                <div className="flex items-center backdrop-blur-lg bg-slate-950/50 rounded-xl p-4 border border-gray-700/60 hover:border-blue-500/30 transition-all duration-300 shadow-lg">
-                     <div className="p-2 rounded-lg bg-indigo-900/40 border border-indigo-700/60 mr-3">
-                        <BarChart className="h-5 w-5 text-indigo-400" />
-                     </div>
-                     <div>
-                        <h3 className="text-lg font-medium text-white">{Math.round(progressPercentage)}% Complete</h3>
-                        <p className="text-gray-400 text-sm">Progress tracking</p>
-                     </div>
+                  <div className="p-2 rounded-lg bg-indigo-900/40 border border-indigo-700/60 mr-3">
+                     <BarChart className="h-5 w-5 text-indigo-400" />
+                  </div>
+                  <div>
+                     <h3 className="text-lg font-medium text-white">{Math.round(progressPercentage)}% Complete</h3>
+                     <p className="text-gray-400 text-sm">Progress tracking</p>
+                  </div>
                </div>
 
                <div className="flex items-center backdrop-blur-lg bg-slate-950/50 rounded-xl p-4 border border-gray-700/60 hover:border-blue-500/30 transition-all duration-300 shadow-lg">
-                     <div className="p-2 rounded-lg bg-purple-900/40 border border-purple-700/60 mr-3">
-                        <Code className="h-5 w-5 text-purple-400" />
-                     </div>
-                     <div>
-                        <h3 className="text-lg font-medium text-white">{totalProblems - solvedCount} Remaining</h3>
-                        <p className="text-gray-400 text-sm">Challenges await!</p>
-                     </div>
+                  <div className="p-2 rounded-lg bg-purple-900/40 border border-purple-700/60 mr-3">
+                     <Code className="h-5 w-5 text-purple-400" />
+                  </div>
+                  <div>
+                     <h3 className="text-lg font-medium text-white">{totalProblems - solvedCount} Remaining</h3>
+                     <p className="text-gray-400 text-sm">Challenges await!</p>
+                  </div>
                </div>
             </div>
          </div>

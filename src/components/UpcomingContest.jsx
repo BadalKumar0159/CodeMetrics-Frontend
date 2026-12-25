@@ -1,5 +1,8 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { Clock, Calendar, ExternalLink, ArrowRight, Trophy } from "lucide-react";
+import axios from "axios";
+
+const link = import.meta.env.VITE_BACKEND_LINK;
 
 const UpcomingContest = () => {
    const [contests, setContests] = useState([]);
@@ -10,16 +13,6 @@ const UpcomingContest = () => {
    const loadMore = () => {
       setVisibleCount((prev) => Math.min(prev + 6, contests.length));
    };
-
-   const addToCalendar = useCallback((contest) => {
-      const startTime = new Date(contest.startTimeSeconds * 1000);
-      const endTime = new Date(contest.startTimeSeconds * 1000 + contest.durationSeconds * 1000);
-      const calendarUrl = `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(contest.name)}&dates=${
-         startTime.toISOString().replace(/-|:|\.\d\d\d/g, "")}/${endTime.toISOString().replace(/-|:|\.\d\d\d/g, "")}&details=${encodeURIComponent(
-         "Codeforces Contest")}&location=${encodeURIComponent("https://codeforces.com/contests")}`;
-         
-      window.open(calendarUrl, "_blank");
-   }, []);
 
    const formatDate = useCallback((timestamp) => {
       const date = new Date(timestamp * 1000);
@@ -58,23 +51,14 @@ const UpcomingContest = () => {
    }, [contests, visibleCount]);
 
    const fetchContests = useCallback(async () => {
-      try {
-         setLoading(true);
-         const res = await fetch("https://codeforces.com/api/contest.list");
-         const data = await res.json();
-         console.log(data);
+      setLoading(true);
 
-         if (data.status === "OK") {
-            const upcoming = data.result
-               .filter((contest) => contest.phase === "BEFORE")
-               .sort((a, b) => a.startTimeSeconds - b.startTimeSeconds)
-               .slice(0, 20);
-            setContests(upcoming);
-         } else {
-            setError("Failed to fetch contests");
-         }
+      try {
+         const response = await axios.get(`${link}/api/codeforces/contests`);
+
+         setContests(response.data.contestData || []);
       } catch (err) {
-         setError("Error connecting to Codeforces API");
+         setError("Failed to fetch contests. Please try again later.");
       } finally {
          setLoading(false);
       }
@@ -107,7 +91,7 @@ const UpcomingContest = () => {
             </div>
          )}
 
-         {!loading && contests.length === 0 && (
+         {!loading && !error && contests.length === 0 && (
             <div className="bg-blue-900/20 backdrop-blur-md border border-blue-800/40 text-blue-300 p-6 rounded-xl text-center">
                No upcoming contests found at the moment
             </div>
@@ -154,17 +138,12 @@ const UpcomingContest = () => {
                         </div>
                      </div>
 
-                     <div className="grid grid-cols-2 gap-2">
+                     <div className="flex justify-end">
                         <button onClick={() => window.open("https://codeforces.com/contests", "_blank")} className="flex items-center justify-center 
                         gap-1 px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 
                         transition-all text-sm font-medium">
                            Register
                            <ExternalLink size={14} className="opacity-80" />
-                        </button>
-                        <button onClick={() => addToCalendar(contest)} className="flex items-center justify-center gap-1 px-3 py-2 bg-black/40 border 
-                        border-gray-900 text-blue-300 rounded-lg hover:bg-black/60 hover:text-blue-200 hover:border-blue-700/70 transition-all text-sm font-medium">
-                           Calendar
-                           <Calendar size={14} className="opacity-70" />
                         </button>
                      </div>
                   </div>

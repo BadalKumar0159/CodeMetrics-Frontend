@@ -11,7 +11,7 @@ const Header = ({handleShare, off}) => {
       <div className="bg-slate-950/50 backdrop-blur-lg rounded-2xl p-4 sm:p-6 mb-4 sm:mb-8 shadow-xl border border-gray-700/60 ">
          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pr-1">
             <div className="flex items-center gap-2 sm:gap-4">
-               <button onClick={() => navigate(-1)} disabled={off} className="bg-blue-600/80 hover:bg-blue-500 p-2 sm:p-2.5 rounded-full transition-all 
+               <button onClick={() => navigate('/dashboard')} disabled={off} className="bg-blue-600/80 hover:bg-blue-500 p-2 sm:p-2.5 rounded-full transition-all 
                focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-lg hover:shadow-blue-500/20" aria-label="Go back">
                   <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
                </button>

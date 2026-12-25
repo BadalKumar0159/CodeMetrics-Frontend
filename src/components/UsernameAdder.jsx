@@ -8,19 +8,6 @@ const UsernameAdder = ({ onAddUser = () => { } }) => {
    const [username, setUsername] = useState('');
    const [loading, setLoading] = useState(false);
 
-   const validateUsername = async (username) => {
-      try {
-         const response = await fetch(`https://codeforces.com/api/user.info?handles=${username}`);
-         if (!response.ok) return false;
-
-         const data = await response.json();
-         return data.status === 'OK';
-      } catch (error) {
-         console.error("Error validating username:", error);
-         return false;
-      }
-   };
-
    const addUsername = async () => {
       const trimmedUsername = username.trim();
       if (!trimmedUsername) {
@@ -31,12 +18,6 @@ const UsernameAdder = ({ onAddUser = () => { } }) => {
       setLoading(true);
 
       try {
-         const isValid = await validateUsername(trimmedUsername);          // Validate the username with Codeforces API
-         if (!isValid) {
-            toast.error("Invalid Codeforces username");
-            return;
-         }
-
          const token = localStorage.getItem('token');
          await axios.post(`${link}/api/user/add`, { username: trimmedUsername }, { headers: { Authorization: token } });
 
