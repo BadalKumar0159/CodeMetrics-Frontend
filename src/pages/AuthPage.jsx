@@ -39,9 +39,7 @@ export default function AuthPages() {
          localStorage.setItem("token", response.data.token);
          toast.success(isLogin? "Login successful!": "Account created successfully!")
          
-         setTimeout(() => {
-            navigate(`/dashboard`);
-         }, 4000);
+         navigate(`/dashboard`);
       } catch (error) {
          toast.error(error.response?.data?.message || "Server error");
       } finally {

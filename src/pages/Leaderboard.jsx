@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { Trophy, Medal, Code, Activity, ChevronUp, ExternalLink, Loader, RefreshCw, Filter, User, Award, ChevronsUp, Github, Plus } from "lucide-react";
+import { Trophy, Medal, Code, Activity, ChevronUp, ExternalLink, Loader, RefreshCw, Filter, User, Award, ChevronsUp, Info, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "sonner";
@@ -78,13 +78,13 @@ const Leaderboard = () => {
    }, [users, sortUserData]);
 
    const fetchUserData = useCallback(async () => {
-      setLoading(true); 
+      setLoading(true);
       setError(null);
 
       try {
          const token = localStorage.getItem('token');
-         const response = await axios.get( `${link}/api/codeforces/leaderboard?timeRange=${timeRange}`, { headers: { Authorization: token } } );
-         
+         const response = await axios.get(`${link}/api/codeforces/leaderboard?timeRange=${timeRange}`, { headers: { Authorization: token } });
+
          setUsers(response.data.data || []);
       } catch (err) {
          setError("Failed to fetch user data. Please try again later.");
@@ -317,12 +317,11 @@ const Leaderboard = () => {
 
                   <footer className="flex flex-wrap justify-between items-center text-sm text-gray-400 gap-2 mt-4 p-4 bg-gray-800/40 
                   backdrop-blur-sm rounded-xl border border-gray-700/50 hover:border-blue-400/20">
-                     <p>Last updated: {new Date().toLocaleString()}</p>
-                     <a href="https://github.com/BadalKumar0159/CodeMetrics-Frontend" target="_blank" rel="noopener noreferrer" className="flex items-center 
-                     gap-2 hover:text-cyan-400 transition-colors bg-gray-700/50 hover:bg-gray-700 px-3 py-1.5 rounded-lg" >
-                        <Github size={16} />
-                        <span>View source code</span>
-                     </a>
+                     <p className="flex items-center gap-1.5 text-blue-300/90">
+                        <Info size={16} className="shrink-0" />
+                        <span>Tip: Click any handle to view detailed profile statistics</span>
+                     </p>
+                      <p>Last updated: {new Date().toLocaleString()}</p>
                   </footer>
                </div>
             )}

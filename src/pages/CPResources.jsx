@@ -1,38 +1,13 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { BookOpen, Calendar } from "lucide-react";
 import UpcomingContest from "../components/UpcomingContest";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
-import SharePopUp from "../components/SharePopUp";
 import CP31 from "../components/CP31Filter";
 
 const CP_Resources = () => {
 
-   const navigate = useNavigate();
    const [activeTab, setActiveTab] = useState(0);
-   const [showSharePopup, setShowSharePopup] = useState(false);
-   const [shareSuccess, setShareSuccess] = useState(false);
-
-   const shareUrl = "https://codemetrics-rosy.vercel.app/";
-   const shareMessage = "Check out CodeMetrics - the ultimate tool for tracking competitive programming progress! Join me in improving our coding skills.";
-
-   const handleShare = async () => {       // Share functionality
-    setShowSharePopup(true);
-
-    if (navigator.share) {                // Use Web Share API if available
-      try {
-        await navigator.share({ title: 'CodeMetrics', text: shareMessage, url: shareUrl });
-      } catch (error) {
-        console.log('Error sharing:', error);
-      }
-    }
-  };
-
-   const closeSharePopup = () => {
-      setShowSharePopup(false);
-      setShareSuccess(false);
-   };
 
    const TabButton = ({ icon: Icon, label, isActive, onClick }) => (
       <button onClick={onClick} className={`px-6 py-3 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2
@@ -48,7 +23,7 @@ const CP_Resources = () => {
          <div className="max-w-5xl mx-auto flex-grow w-full">
 
             {/* Header section */}
-            <Header handleShare={handleShare}/>
+            <Header />
             
             {/* Tab Navigation */}
             <div className="flex flex-wrap justify-center gap-4 mb-6">
@@ -72,13 +47,6 @@ const CP_Resources = () => {
             <Footer />
             
          </div>
-         
-         {/* Share Popup */}
-         {showSharePopup && (
-            <SharePopUp closeSharePopup={closeSharePopup} shareMessage={shareMessage} shareUrl={shareUrl} 
-            shareSuccess={shareSuccess} setShareSuccess={setShareSuccess} />
-         )}
-
       </div>
    );
 };

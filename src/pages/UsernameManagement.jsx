@@ -1,47 +1,19 @@
 import { useState, useEffect } from 'react';
-import { User, Trash2, Loader, Award, ExternalLink, MessageSquare } from 'lucide-react';
+import { User, Trash2, Loader, Award, ExternalLink } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header'
-import SharePopUp from '../components/SharePopUp';
+import Footer from '../components/Footer';
 import UsernameAdder from '../components/UsernameAdder';
-import CodeMetricsLogo from '../components/Logo';
 const link = import.meta.env.VITE_BACKEND_LINK;
 
 const UsernameManagementPage = () => {
-   const navigate = useNavigate();
+
    const [usernames, setUsernames] = useState([]);
    const [loading, setLoading] = useState(true);
    const [deleteLoading, setDeleteLoading] = useState({});
-   const [showSharePopup, setShowSharePopup] = useState(false);
-   const [shareSuccess, setShareSuccess] = useState(false);
 
    const token = localStorage.getItem('token');
-   const feedbackFormUrl = "https://forms.gle/XqQ8CFTPYECdVLZ17";
-   const shareUrl = "https://codemetrics-rosy.vercel.app/";
-   const shareMessage = "Check out CodeMetrics - the ultimate tool for tracking competitive programming progress! Join me in improving our coding skills.";
-
-   const handleNavigateToManagement = () => {
-      navigate('/leaderboard');
-   };
-
-   const handleShare = async () => {
-      setShowSharePopup(true);
-
-      if (navigator.share) {
-         try {
-            await navigator.share({ title: 'CodeMetrics', text: shareMessage, url: shareUrl, });
-         } catch (error) {
-            console.log('Error sharing:', error);
-         }
-      }
-   };
-
-   const closeSharePopup = () => {
-      setShowSharePopup(false);
-      setShareSuccess(false);
-   };
 
    const handleAddUser = (newUser) => {
       setUsernames(prev => [...prev, newUser.user]);
@@ -81,7 +53,7 @@ const UsernameManagementPage = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-950 to-blue-950 text-white p-3 sm:p-6">
          <div className="max-w-4xl mx-auto">
             {/* Header section with logo */}
-            <Header handleShare={handleShare} />
+            <Header />
 
             {/* Main Content Section */}
             <div className="flex flex-col md:grid md:grid-cols-3 gap-4 sm:gap-6">
@@ -148,43 +120,9 @@ const UsernameManagementPage = () => {
                </div>
             </div>
 
-            {/* Footer action buttons */}
-            <div className="mt-6 sm:mt-8 flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
-               <button onClick={handleNavigateToManagement} className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 sm:px-6 py-2.5 
-               sm:py-3.5 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-xs sm:text-sm" >
-                  <span className="flex items-center gap-2">
-                     <Award className="w-4 h-4 sm:w-5 sm:h-5" />
-                     <span className="font-medium">View Your Leaderboard</span>
-                  </span>
-               </button>
-
-               <a href={feedbackFormUrl} target="_blank" rel="noopener noreferrer" className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 sm:px-6 
-               py-2.5 sm:py-3.5 rounded-xl shadow-lg hover:shadow-purple-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-purple-500/50 text-xs sm:text-sm" >
-                  <span className="flex items-center gap-2">
-                     <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
-                     <span className="font-medium">Give Feedback</span>
-                  </span>
-               </a>
-            </div>
-
-            {/* Footer with logo */}
-            <div className="mt-8 sm:mt-12 pt-4 sm:pt-6 border-t border-gray-700/30 flex justify-center">
-               <div className="text-center">
-                  <div className="scale-75 sm:scale-100">
-                     <CodeMetricsLogo />
-                  </div>
-                  <p className="text-gray-500 text-xs mt-1 sm:mt-2">
-                     Track your competitive programming progress
-                  </p>
-               </div>
-            </div>
+            <Footer />
          </div>
 
-         {/* Share Popup */}
-         {showSharePopup && (
-            <SharePopUp closeSharePopup={closeSharePopup} shareMessage={shareMessage} shareUrl={shareUrl}
-               shareSuccess={shareSuccess} setShareSuccess={setShareSuccess} />
-         )}
       </div>
    );
 };

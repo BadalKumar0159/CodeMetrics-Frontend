@@ -67,9 +67,9 @@ const UsernameAdder = ({ onAddUser = () => { } }) => {
          <div className="mt-4 sm:mt-6 pt-3 sm:pt-6 border-t border-gray-700/50">
             <h3 className="text-xs font-medium text-gray-400 mb-1 sm:mb-2">Tips:</h3>
             <ul className="text-xs text-gray-500 space-y-0.5 sm:space-y-1">
-               <li>• Usernames are case-sensitive</li>
-               <li>• Only valid Codeforces users can be added</li>
-               <li>• Track up to 20 competitors at once</li>
+               <li>• Handles are case-insensitive</li>
+               <li>• Only valid Codeforces handles can be added</li>
+               <li>• Click any handle to open their Codeforces profile</li>
             </ul>
          </div>
       </div>

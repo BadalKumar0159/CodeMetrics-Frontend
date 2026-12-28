@@ -1,37 +1,12 @@
-import { useState } from 'react';
 import { Award, BookOpen, ArrowRight, FileText, Code, User, Star, } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
-import SharePopUp from '../components/SharePopUp';
-
 
 const CPDashboard = () => {
 
   const navigate = useNavigate();
-  const [showSharePopup, setShowSharePopup] = useState(false);
-  const [shareSuccess, setShareSuccess] = useState(false);
-
-  const shareUrl = "https://codemetrics-frontend.vercel.app/";
-  const shareMessage = "Check out CodeMetrics - the ultimate tool for tracking competitive programming progress! Join me in improving our coding skills.";
-
-  const handleShare = async () => {       // Share functionality
-    setShowSharePopup(true);
-
-    if (navigator.share) {                // Use Web Share API if available
-      try {
-        await navigator.share({ title: 'CodeMetrics', text: shareMessage, url: shareUrl });
-      } catch (error) {
-        console.log('Error sharing:', error);
-      }
-    }
-  };
-
-  const closeSharePopup = () => {         // Close share popup
-    setShowSharePopup(false);
-  };
-
-  // Navigation functions
+  
   const navigateToLeaderboard = () => {
     navigate('/username-management');
   };
@@ -45,7 +20,7 @@ const CPDashboard = () => {
       <div className="max-w-4xl mx-auto">
 
         {/* Header section with logo */}
-        <Header handleShare={handleShare} off={true} />
+        <Header />
 
         {/* Main content - Two cards side by side */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -134,12 +109,6 @@ const CPDashboard = () => {
         {/* Footer section with logo */}
         <Footer />
       </div>
-
-      {/* Share Popup */}
-      {showSharePopup && (
-        <SharePopUp closeSharePopup={closeSharePopup} shareMessage={shareMessage} shareUrl={shareUrl} 
-        shareSuccess={shareSuccess} setShareSuccess={setShareSuccess} />
-      )}
     </div>
   );
 };
