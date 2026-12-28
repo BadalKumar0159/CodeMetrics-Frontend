@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { CheckCircle, Award, ArrowLeft, Code, BarChart, Star, Users, ExternalLink, Trophy, Clock } from "lucide-react";
 import { useLocation, Link } from 'react-router-dom';
 import axios from "axios";
+import { toast } from 'sonner';
 
 const link = import.meta.env.VITE_BACKEND_LINK;
 
@@ -35,7 +36,7 @@ const CP31_ladder = () => {
          setSolvedProblems(new Set(solvedIds));
         
       } catch (error) {
-         alert("Failed to fetch solved problems. Please try again later.");
+         toast.error(error.response?.data?.message || "Failed to fetch solved problems. Please try again later.");
       } finally {
          setLoading(false);
       }

@@ -16,7 +16,7 @@ const UpcomingContest = () => {
 
    const formatDate = useCallback((timestamp) => {
       const date = new Date(timestamp * 1000);
-      console.log(date);
+      
       return date.toLocaleDateString(undefined, {
          weekday: "short",
          month: "short",

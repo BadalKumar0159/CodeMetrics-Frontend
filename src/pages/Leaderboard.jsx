@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { Trophy, Medal, Code, Activity, ChevronUp, ExternalLink, Loader, RefreshCw, Filter, User, Award, ChevronsUp, Info, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { toast } from "sonner";
 
 const link = import.meta.env.VITE_BACKEND_LINK;
 
@@ -297,15 +296,10 @@ const Leaderboard = () => {
                                           </div>
                                        </td>
                                        <td className="px-6 py-4 whitespace-nowrap">
-                                          {user.profileUrl && user.profileUrl !== "#" ? (
-                                             <a href={user.profileUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center text-blue-400 
-                                             hover:text-cyan-300 transition-colors bg-gray-700/50 hover:bg-gray-700 p-2 rounded-full" >
-                                                <ExternalLink size={16} />
-                                                <span className="sr-only">View Profile</span>
-                                             </a>
-                                          ) : (
-                                             <span className="text-gray-500">N/A</span>
-                                          )}
+                                          <div onClick={() => user.username && navigate(`/user-detail/${user.username}`)} className="flex items-center justify-center text-blue-400 
+                                          hover:text-cyan-300 transition-colors bg-gray-700/50 hover:bg-gray-700 p-2 rounded-full cursor-pointer" >
+                                             <ExternalLink size={16} />
+                                          </div>                                         
                                        </td>
                                     </tr>
                                  ))}

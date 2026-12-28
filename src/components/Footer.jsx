@@ -7,7 +7,7 @@ const Footer = () => {
    const navigate = useNavigate();
    const location = useLocation();
    const isUsernameManagement = location.pathname === '/username-management';
-   const feedbackFormUrl = "https://forms.gle/XqQ8CFTPYECdVLZ17";
+   const feedbackFormUrl = "https://forms.gle/XeRYbJ743vzyWU9f7";
 
    return (
       <>

@@ -92,7 +92,7 @@ export default function AuthPages() {
                            </div>
                         </div>
                         <div className="mb-4 transition-opacity duration-300" style={{ opacity: loading ? 0.6 : 1 }}>
-                           <label htmlFor="name" className="block text-sm font-medium mb-1 text-gray-300">
+                           <label htmlFor="handle" className="block text-sm font-medium mb-1 text-gray-300">
                               Codeforces Handle
                            </label>
                            <div className="relative">

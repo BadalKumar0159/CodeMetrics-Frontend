@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Code, Award, User, ArrowRight, Info, CircleX, Waypoints, Zap, Trash2, LoaderCircle } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 import { rating_800, rating_900, rating_1000, rating_1100, rating_1200, rating_1300, rating_1400, rating_1500, rating_1600 } from '../assets/cp31';
+import { toast } from 'sonner';
 
 const CP31Filter = () => {
 
@@ -27,7 +28,7 @@ const CP31Filter = () => {
 
    const handleViewLadder = () => {
       if (!username.trim()) {
-         alert('Please enter your Codeforces username');
+         toast.error('Please enter your Codeforces username');
          usernameInputRef.current.focus();
          return;
       }
