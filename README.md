@@ -1,8 +1,8 @@
-# 🚀 CodeMetrics Frontend
+# CodeMetrics Frontend
 
 <p align="center">
 
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
@@ -11,201 +11,170 @@
 
 </p>
 
-A modern **Codeforces Analytics Platform** built with **React.js** and **Vite** that helps users analyze their Codeforces performance through detailed statistics, interactive visualizations, leaderboards, contest tracking, and progress monitoring.
+CodeMetrics is a full-stack Codeforces analytics platform built with React and Vite. It helps competitive programmers analyze their all-time problem-solving stats, compare progress with friends on custom leaderboards, follow upcoming contests, and practice through an integrated CP31 sheet in one place.
 
 ---
 
-## 🌐 Live Demo
+## Live Links
 
-- **Application:** https://codemetrics-frontend.vercel.app/
+- **Live App:** https://codemetrics-frontend.vercel.app/
 - **Backend API:** https://codemetrics-backend.onrender.com/
+- **Backend Repository:** https://github.com/BadalKumar0159/CodeMetrics-Backend
+- **Feedback Form:** https://forms.gle/XeRYbJ743vzyWU9f7
 
 ---
 
-## 📑 Table of Contents
+## Key Highlights
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Installation](#installation)
-- [Environment Variables](#environment-variables)
-- [Related Repository](#related-repository)
-- [Future Improvements](#future-improvements)
-- [Key Highlights](#key-highlights)
+- **Interactive Analytics Dashboard:** Visualizes all-time Codeforces stats alongside a 30-day activity chart, rating breakdowns, tag distributions, and submission habits using Recharts.
+- **Custom Friend Leaderboards:** Ranks tracked Codeforces handles across multiple time windows (24h to 30d) with multi-metric sorting and direct in-app profile views.
+- **Integrated CP31 Sheet:** Provides curated 800–1600 rated ladders for structured practice with live Codeforces solve-status syncing and saved local preferences.
+- **Fast, Cached API Integration:** Connects to a Node.js, Express, MongoDB, and Redis-cached backend to keep profile and submission lookups responsive.
+- **Clean UX & Auth Flow:** JWT-based login/registration with handle linking, one-click logout, responsive dark UI, and unified toast notifications via Sonner.
 
 ---
-## ✨ Features
+
+## Screenshots
 
 ### Dashboard
-
-- Personalized coding dashboard
-- Quick overview of coding statistics
-- Easy navigation across application modules
-
-### Leaderboard
-
-- Compare Codeforces users
-- Dynamic leaderboard rankings
-- Performance comparison
+<!-- Drag Dashboard screenshot here -->
+<img width="2004" height="1491" alt="Screenshot 2026-12-29 193140" src="https://github.com/user-attachments/assets/9ca550e9-8470-40b2-84d3-fe3beda5c74b" />
 
 ### User Analytics
+<!-- Drag User Analytics screenshot here -->
+<img width="2268" height="1554" alt="Screenshot 2026-12-29 192149" src="https://github.com/user-attachments/assets/01f9a840-2da5-4c2c-b2f9-4e1b4c1945cd" />
 
-- Detailed Codeforces profile
-- Rating analysis
-- Contest history visualization
-- Performance insights through interactive charts
+### Friend Leaderboard
+<!-- Drag Leaderboard screenshot here -->
+<img width="2225" height="1539" alt="Screenshot 2026-12-29 191214" src="https://github.com/user-attachments/assets/e3e5bc26-72c0-4ee7-9568-d35868439dde" />
 
-### Contest Tracker
-
-- View upcoming Codeforces contests
-- Stay updated with scheduled contests
-
-### CP31 Tracker
-
-- Track CP31 Sheet progress
-- Monitor solved problems
-- Filter problems based on progress
-
-### Username Management
-
-- Add Codeforces usernames
-- Remove usernames
-- Manage tracked profiles
-
-### Additional Features
-
-- Profile Sharing
-- Responsive Design
-- Fast Client-side Routing
+### Integrated CP31 Sheet
+<!-- Drag CP31 Sheet screenshot here -->
+<img width="1977" height="1453" alt="Screenshot 2026-12-29 192228" src="https://github.com/user-attachments/assets/091c7958-4711-4c78-b477-c469bc3dd427" />
 
 ---
 
-## 🛠️ Tech Stack
+## Features
 
-| Technology | Purpose |
-|------------|---------|
-| React.js | Frontend Framework |
-| Vite | Build Tool |
-| Tailwind CSS | Styling |
-| React Router DOM | Client-side Routing |
-| Axios | API Requests |
-| Recharts | Data Visualization |
-| Lodash | Utility Functions |
-| React Window | Optimized List Rendering |
+### User Analytics
+- **Profile Overview:** Displays current rating, max rating, rank, registration date, active days, and unique problems solved.
+- **Overview Tab:** 30-day submission activity line chart, verdict distribution, and top programming languages.
+- **Problems Tab:** Stacked bar chart of solved vs. unsolved problems by rating, plus top solved problem tags.
+- **Statistics Tab:** Time-of-day and day-of-week activity charts, acceptance rate, average attempts per problem, 6-month solved trend, attempts distribution, and max rating progression.
+- **Submissions Tab:** Recent submission history (latest 50) with problem ratings, verdicts, languages, and direct Codeforces links.
+
+### Custom Leaderboard & Competitor Management
+- Add or remove valid Codeforces handles with live validation.
+- Filter leaderboard activity by last 24 hours, 3 days, 7 days, 14 days, or 30 days.
+- Sort competitors by accepted submissions, unique problems solved, active days, or rating.
+- Click any handle to open their full analytics profile inside the app.
+
+### Integrated CP31 Sheet & Contest Tracker
+- **Integrated CP31 Sheet:** Curated 800–1600 rated ladders for structured practice, featuring All, Solved, and Unsolved filters alongside automatic solve-status syncing and completion progress.
+- **Upcoming Contests:** View scheduled Codeforces contests with countdown timers, local start times, durations, pagination, and direct registration links.
+
+### Authentication & Navigation
+- Login and signup with Codeforces handle linking and JWT session persistence.
+- Shared header for quick access to My Profile, Dashboard, and Logout.
+- Shared footer with quick Codeforces links and an integrated feedback form.
+
+---
+
+## Tech Stack
+
+| Technology | Role |
+|------------|------|
+| React 19 | UI framework |
+| Vite | Build tool and dev server |
+| Tailwind CSS v4 | Styling |
+| React Router DOM | Client-side routing |
+| Axios | HTTP requests |
+| Recharts | Charts and data visualization |
+| Sonner | Toast notifications |
 | Lucide React | Icons |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 CodeMetrics-Frontend
-│
-├── public
-│
-├── src
-│   ├── assets
-│   ├── components
-│   ├── pages
-│   ├── utils
+├── public/
+├── src/
+│   ├── assets/
+│   │   ├── cp31.js
+│   │   └── problems.json
+│   ├── components/
+│   │   ├── CP31Filter.jsx
+│   │   ├── Footer.jsx
+│   │   ├── Header.jsx
+│   │   ├── Logo.jsx
+│   │   ├── UpcomingContest.jsx
+│   │   └── UsernameAdder.jsx
+│   ├── pages/
+│   │   ├── AuthPage.jsx
+│   │   ├── CP31.jsx
+│   │   ├── CPResources.jsx
+│   │   ├── Dashboard.jsx
+│   │   ├── Leaderboard.jsx
+│   │   ├── UsernameManagement.jsx
+│   │   └── UserProfile.jsx
+│   ├── App.css
 │   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-│
+│   ├── index.css
+│   └── main.jsx
+├── eslint.config.js
+├── index.html
 ├── package.json
-├── vite.config.js
+├── README.md
 ├── vercel.json
-└── README.md
+└── vite.config.js
 ```
 
 ---
 
-## ⚙️ Installation
+## Local Setup
 
-### Clone Repository
+1. Clone the repository:
 
 ```bash
-git clone https://github.com/BadalKumar0159/CodeMetrics-Frontend.git
+git clone [https://github.com/BadalKumar0159/CodeMetrics-Frontend.git](https://github.com/BadalKumar0159/CodeMetrics-Frontend.git)
+cd CodeMetrics-Frontend
 ```
 
-### Install Dependencies
+2. Install dependencies:
 
 ```bash
 npm install
 ```
 
-### Create a `.env` file
+3. Create a `.env` file in the root directory:
 
 ```env
-VITE_BACKEND_URL=https://codemetrics-backend.onrender.com
+VITE_BACKEND_LINK=[https://codemetrics-backend.onrender.com](https://codemetrics-backend.onrender.com)
 ```
 
-### Run Development Server
+4. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-### Build for Production
+5. Build and preview for production:
 
 ```bash
 npm run build
-```
-
-### Preview Production Build
-
-```bash
 npm run preview
 ```
 
 ---
 
-## 🔐 Environment Variables
-
-### Frontend (`.env`)
+## Environment Variables
 
 | Variable | Description |
 |----------|-------------|
-| `VITE_BACKEND_URL` | Backend server URL used for API requests |
-
-Example:
-
-```env
-VITE_BACKEND_URL=https://codemetrics-backend.onrender.com
-```
+| `VITE_BACKEND_LINK` | Base URL of the CodeMetrics backend API |
 
 ---
 
-## 📦 Related Repository
-
-The backend API for this project is available here:
-
-**CodeMetrics Backend**
-
-https://github.com/BadalKumar0159/CodeMetrics-Backend
-
----
-
-## 🚀 Future Improvements
-
-- Dark Mode
-- AI Performance Insights
-- Support for Additional Coding Platforms
-- Export Analytics Reports
-
----
-
-## ⭐ Key Highlights
-
-- Competitive Programming Analytics
-- Interactive Leaderboard
-- CP31 Progress Tracker
-- Contest Performance Analysis
-- Responsive User Interface
-- Interactive Data Visualization
-- Modern React Architecture
-- Optimized Rendering for Large Datasets
-
----
-
-⭐ If you found this project useful, consider giving it a star on GitHub!
+If you found this project useful, feel free to star the repository.
